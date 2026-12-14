@@ -42,10 +42,17 @@ const SITE = {
   // ---------- بازی‌ها ----------
   // status: "released" | "dev" | "planned"
   // title: برای مخفی نگه داشتن اسم بذار "???" یا "TOP SECRET"
-  // link و linkText اختیاری‌ان | cover = آدرس عکس بنر (اختیاری)
+  // link و linkText اختیاری‌ان | cover = آدرس عکس بنر (اختیاری، بهتره ۱۶:۹)
   games: [
     {
+      title: "KAGE NO CHIKAI · 影の誓い", status: "released", label: "NEW RELEASE",
+      cover: "https://img.itch.zone/aW1nLzMzODIyMjg2LmpwZw==/original/R5tJzb.jpg",
+      desc: "A Fight for Revenge. A 2D action platformer with a manga-inspired story: combo and ranged attacks, a powerful slow-motion strike, and a boss fight that gets tougher as it goes. Made solo in Godot for The MFG Gambler's Jam. Available for Windows.",
+      link: "https://shadow-game-dev-10.itch.io/kage-no-chikai", linkText: "▶ PLAY ON ITCH.IO"
+    },
+    {
       title: "SHADOWSHIFT", status: "released", label: "RELEASED · PROTOTYPE",
+      cover: "images/shadowshift.jpg",
       desc: "My first released game, a 2D prototype built with Godot. It's playable right now, so go try it and tell me what you think!",
       link: "https://shadow-game-dev-10.itch.io/shadowshift", linkText: "▶ PLAY ON ITCH.IO"
     },
@@ -82,3 +89,12 @@ const SITE = {
     ]
   }
 };
+
+// ---------- ظاهر تامنیل بازی‌ها (لازم نیست دست بزنی) ----------
+document.head.insertAdjacentHTML("beforeend", `<style>
+.gb[style]{height:auto;aspect-ratio:16/9;align-items:flex-end;justify-content:flex-start;padding:16px}
+.gb[style]::before{background:linear-gradient(to top,rgba(8,8,11,.95),transparent 55%)}
+.gb[style] h3{text-align:left;padding:0}
+.game{transition:transform .25s,box-shadow .25s}
+.game:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(106,27,154,.45)}
+</style>`);
