@@ -52,7 +52,7 @@ const SITE = {
     },
     {
       title: "SHADOWSHIFT", status: "released", label: "RELEASED · PROTOTYPE",
-      cover: "images/shadowshift.jpg",
+      cover: "https://img.itch.zone/aW1nLzMzMTM2NTU3LnBuZw==/original/6lv8sJ.png",
       desc: "My first released game, a 2D prototype built with Godot. It's playable right now, so go try it and tell me what you think!",
       link: "https://shadow-game-dev-10.itch.io/shadowshift", linkText: "▶ PLAY ON ITCH.IO"
     },
@@ -68,7 +68,7 @@ const SITE = {
 
   // ---------- بازی‌های پیشنهادی ----------
   recommended: [
-    { icon: "📡", name: "Dispatch", tag: "STORY-DRIVEN", why: "Strong narrative and choices that actually matter, exactly the kind of experience I love as a studio." },
+    // { icon: "📡", name: "Dispatch", tag: "STORY-DRIVEN", why: "Strong narrative and choices that actually matter, exactly the kind of experience I love as a studio." },
     { icon: "🧟", name: "Resident Evil", tag: "SURVIVAL HORROR", why: "Atmosphere, tension, and level design that still inspires horror games today." },
     { icon: "🔫", name: "Resident Evil 4 Remake", tag: "SURVIVAL HORROR", why: "A remake that respects the original and still feels fresh. Pure tension and polish." },
     { icon: "🧙", name: "Hogwarts Legacy", tag: "OPEN WORLD", why: "A world you actually want to live in: magic, exploration, and atmosphere done right." },
