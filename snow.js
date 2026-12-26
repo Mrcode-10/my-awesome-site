@@ -38,7 +38,7 @@
 
   // توپی که زیر این توپ قرار دارد (برای چیدن روی هم)
   const under = b => balls
-    .filter(o => o !== b && o !== held && o.y > b.y && Math.abs(o.x - b.x) < o.r * .8)
+    .filter(o => o !== b && o !== held && o.y > b.y && Math.abs(o.x - b.x) < o.r + b.r * .5)
     .sort((a, c) => a.y - c.y)[0];
 
   function face(b, hasBase) {
@@ -100,12 +100,14 @@
           if (Math.abs(b.vx) > 9) return smash(b);  // ضربه محکم: پخش می‌شود
           b.vx *= -.6;                              // ضربه آرام: برمی‌گردد
         }
-        if (b.y >= floor) { b.y = floor; b.vy = 0; b.vx *= .9; }
+        if (b.y >= floor) { b.y = floor; b.vy = 0; b.vx *= .9;
+          if (base && Math.abs(b.vx) < 3) { b.x += (base.x - b.x) * .2; b.vx = 0; } // وسط توپ زیری می‌نشیند
+        }
       }
       const g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .3, 1, b.x, b.y, b.r);
       g.addColorStop(0, '#fff'); g.addColorStop(1, '#bfc2e6');
       x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fill();
-      const covered = balls.some(o => o !== b && o.y < b.y && Math.abs(o.x - b.x) < b.r * .8);
+      const covered = balls.some(o => o !== b && o.y < b.y && Math.abs(o.x - b.x) < b.r + o.r * .5);
       if (base && !covered && b !== held) face(b, true);
     });
   }
@@ -114,10 +116,10 @@
   function down(e) {
     if (!on || e.target.closest('a,button,canvas')) return false;
     const px = e.clientX, py = e.clientY;
-    held = balls.slice().reverse().find(b => Math.hypot(px - b.x, py - b.y) < b.r + 6) || null;
-    if (!held && py > top(px) - 10 && pile[col(px)] > 8 && balls.length < 20) {
-      dig(px, 18, 12);
-      held = { x: px, y: py, r: 12, vx: 0, vy: 0 };
+    held = balls.slice().reverse().find(b => Math.hypot(px - b.x, py - b.y) < b.r + 14) || null;
+    if (!held && py > H - MAX - 30 && balls.length < 20) {
+      dig(px, 18, 8);
+      held = { x: px, y: py, r: 18, vx: 0, vy: 0 };
       balls.push(held);
     }
     if (held) { held.vx = held.vy = 0; held.t = performance.now(); }
@@ -132,7 +134,7 @@
       held.x = px; held.y = py; held.t = performance.now();
       if (py + held.r > top(px) - 6 && dist) {   // غلت خوردن روی برف = بزرگ‌تر شدن
         const got = dig(px, held.r * .6, dist * .25);
-        held.r = Math.min(45, held.r + got * .006);
+        held.r = Math.min(45, held.r + got * .02);
       }
     } else if (py > top(px) - 15) dig(px, 20, 7); // پارو کردن
     last = px;
@@ -142,7 +144,7 @@
   addEventListener('pointermove', e => move(e.clientX, e.clientY));
   function release() {
     if (held) {
-      if (performance.now() - held.t > 80) held.vx = held.vy = 0;   // مکث = گذاشتن، نه پرتاب
+      if (performance.now() - held.t > 80 || Math.hypot(held.vx, held.vy) < 12) held.vx = held.vy = 0;   // مکث = گذاشتن، نه پرتاب
       held.vx = Math.max(-30, Math.min(30, held.vx));
       held.vy = Math.max(-18, Math.min(18, held.vy));
     }
