@@ -10,11 +10,12 @@
   document.body.appendChild(btn);
 
   const STEP = 6, MAX = 90;          // عرض هر ستون و حداکثر ارتفاع برف
+  const SPEED = 2.5;                 // سرعت بارش: عدد بزرگ‌تر = تندتر
   let W, H, pile = [], flakes = [], balls = [], bits = [], held = null, last = null;
   let on = true;
   try { on = localStorage.getItem('snow') !== 'off'; } catch (e) {}
 
-  const newFlake = y => ({ x: Math.random() * W, y, r: 1 + Math.random() * 2, v: .5 + Math.random(), p: Math.random() * 6 });
+  const newFlake = y => ({ x: Math.random() * W, y, r: 1 + Math.random() * 2, v: SPEED * (.5 + Math.random()), p: Math.random() * 6 });
 
   function resize() {
     W = cv.width = innerWidth; H = cv.height = innerHeight;
