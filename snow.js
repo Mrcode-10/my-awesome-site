@@ -10,7 +10,7 @@
   document.body.appendChild(btn);
 
   const STEP = 6, MAX = 90;          // عرض هر ستون و حداکثر ارتفاع برف
-  let W, H, pile = [], flakes = [], balls = [], held = null, last = null;
+  let W, H, pile = [], flakes = [], balls = [], bits = [], held = null, last = null;
   let on = true;
   try { on = localStorage.getItem('snow') !== 'off'; } catch (e) {}
 
@@ -46,7 +46,23 @@
     [[-.35, -.2], [.35, -.2]].forEach(([dx, dy]) => { x.beginPath(); x.arc(b.x + dx * s, b.y + dy * s, s * .1, 0, 7); x.fill(); });
     x.fillStyle = '#FF8A20';
     x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.x + s * .7, b.y + s * .12); x.lineTo(b.x, b.y + s * .22); x.fill();
+    x.fillStyle = '#1a1020';
+    x.fillRect(b.x - s * .65, b.y - s * 1.05, s * 1.3, s * .18);   // لبه کلاه
+    x.fillRect(b.x - s * .4, b.y - s * 1.65, s * .8, s * .65);     // کلاه
+    if (hasBase) {
+      x.strokeStyle = '#7a4a2a'; x.lineWidth = Math.max(2, s * .1); x.lineCap = 'round';
+      [-1, 1].forEach(d => {                                       // دست‌های چوبی
+        x.beginPath(); x.moveTo(b.x + d * s * .8, b.y + s * 1.2); x.lineTo(b.x + d * s * 2, b.y + s * .6);
+        x.moveTo(b.x + d * s * 1.6, b.y + s * .8); x.lineTo(b.x + d * s * 1.75, b.y + s * .4); x.stroke();
+      });
+      [1.25, 1.65].forEach(k => { x.beginPath(); x.arc(b.x, b.y + s * k, s * .1, 0, 7); x.fill(); }); // دکمه‌ها
+    }
     if (hasBase) { x.fillStyle = '#6A1B9A'; x.fillRect(b.x - s * .75, b.y + s * .7, s * 1.5, s * .28); } // شال
+  }
+
+  function smash(b) {
+    balls.splice(balls.indexOf(b), 1);
+    for (let i = 0; i < 24; i++) bits.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 8, vy: (Math.random() - .8) * 8, life: 1 });
   }
 
   function tick() {
@@ -69,12 +85,21 @@
     pile.forEach((h, i) => x.lineTo(i * STEP, H - h));
     x.lineTo(W, H); x.fill();
 
+    bits = bits.filter(p => (p.life -= .025) > 0);
+    bits.forEach(p => { p.vy += .3; p.x += p.vx; p.y += p.vy; x.globalAlpha = p.life; x.beginPath(); x.arc(p.x, p.y, 3, 0, 7); x.fill(); });
+    x.globalAlpha = 1;
+
     balls.slice().sort((a, b) => b.y - a.y).forEach(b => {
       const base = under(b);
       if (b !== held) {
         const floor = base ? base.y - base.r * .85 - b.r * .8 : top(b.x) - b.r * .8;
-        b.vy += .4; b.y += b.vy;
-        if (b.y >= floor) { b.y = floor; b.vy = 0; }
+        b.vy += .4; b.y += b.vy; b.x += b.vx;
+        if (b.x < b.r || b.x > W - b.r) {          // برخورد به دیوار
+          b.x = Math.max(b.r, Math.min(W - b.r, b.x));
+          if (Math.abs(b.vx) > 9) return smash(b);  // ضربه محکم: پخش می‌شود
+          b.vx *= -.6;                              // ضربه آرام: برمی‌گردد
+        }
+        if (b.y >= floor) { b.y = floor; b.vy = 0; b.vx *= .9; }
       }
       const g = x.createRadialGradient(b.x - b.r * .3, b.y - b.r * .3, 1, b.x, b.y, b.r);
       g.addColorStop(0, '#fff'); g.addColorStop(1, '#bfc2e6');
@@ -91,9 +116,10 @@
     held = balls.slice().reverse().find(b => Math.hypot(px - b.x, py - b.y) < b.r + 6) || null;
     if (!held && py > top(px) - 10 && pile[col(px)] > 8 && balls.length < 20) {
       dig(px, 18, 12);
-      held = { x: px, y: py, r: 12, vy: 0 };
+      held = { x: px, y: py, r: 12, vx: 0, vy: 0 };
       balls.push(held);
     }
+    if (held) { held.vx = held.vy = 0; held.t = performance.now(); }
     last = px;
     return !!held;
   }
@@ -101,7 +127,8 @@
     if (!on) return;
     if (held) {
       const dist = Math.abs(px - last);
-      held.x = px; held.y = py; held.vy = 0;
+      held.vx = (px - held.x) * .8; held.vy = (py - held.y) * .8;   // سرعت پرتاب
+      held.x = px; held.y = py; held.t = performance.now();
       if (py + held.r > top(px) - 6 && dist) {   // غلت خوردن روی برف = بزرگ‌تر شدن
         const got = dig(px, held.r * .6, dist * .25);
         held.r = Math.min(45, held.r + got * .006);
@@ -112,12 +139,20 @@
 
   addEventListener('pointerdown', e => { if (down(e)) e.preventDefault(); });
   addEventListener('pointermove', e => move(e.clientX, e.clientY));
-  addEventListener('pointerup', () => held = null);
+  function release() {
+    if (held) {
+      if (performance.now() - held.t > 80) held.vx = held.vy = 0;   // مکث = گذاشتن، نه پرتاب
+      held.vx = Math.max(-30, Math.min(30, held.vx));
+      held.vy = Math.max(-18, Math.min(18, held.vy));
+    }
+    held = null;
+  }
+  addEventListener('pointerup', release);
   addEventListener('pointercancel', () => held = null);
   // روی موبایل وقتی توپ در دست است صفحه اسکرول نشود
   addEventListener('touchstart', e => { const t = e.touches[0]; if (down({ target: e.target, clientX: t.clientX, clientY: t.clientY })) e.preventDefault(); }, { passive: false });
   addEventListener('touchmove', e => { if (held) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
-  addEventListener('touchend', () => held = null);
+  addEventListener('touchend', release);
   // دوبار کلیک روی توپ = خراب کردن
   addEventListener('dblclick', e => {
     const i = balls.findIndex(b => Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r);
